@@ -1,0 +1,86 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  ubuntu:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Check formatting
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "The following files need gofmt:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Test
+        run: go test ./...
+
+      - name: Race test
+        run: go test -race ./...
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Build
+        run: |
+          BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" make build VERSION="${GITHUB_REF_NAME:-dev}" COMMIT="${GITHUB_SHA:-unknown}"
+
+      - name: Smoke
+        run: bash ./scripts/smoke.sh
+
+      - name: Docker build
+        run: |
+          docker build \
+            --build-arg VERSION="${GITHUB_REF_NAME:-dev}" \
+            --build-arg COMMIT="${GITHUB_SHA:-unknown}" \
+            --build-arg BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            -t go-im:ci .
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Test
+        shell: pwsh
+        run: go test ./...
+
+      - name: Race test
+        shell: pwsh
+        run: go test -race ./...
+
+      - name: Vet
+        shell: pwsh
+        run: go vet ./...
+
+      - name: Build
+        shell: pwsh
+        run: |
+          $env:VERSION = "${{ github.ref_name }}"
+          $env:COMMIT = "${{ github.sha }}"
+          $env:BUILD_DATE = (Get-Date -AsUTC -Format "yyyy-MM-ddTHH:mm:ssZ")
+          ./scripts/build.ps1
+
+      - name: Smoke
+        shell: pwsh
+        run: ./scripts/smoke.ps1

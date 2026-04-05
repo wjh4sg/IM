@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Go Instant Messenger</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4efe6;
+      --panel: rgba(255, 252, 247, 0.92);
+      --panel-strong: #ffffff;
+      --ink: #1d1a17;
+      --muted: #6b6258;
+      --line: #d9cdbf;
+      --accent: #c55a11;
+      --accent-soft: #f7d9bf;
+      --success: #3d7a44;
+      --shadow: 0 18px 48px rgba(52, 37, 22, 0.12);
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(197, 90, 17, 0.18), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(61, 122, 68, 0.16), transparent 24%),
+        var(--bg);
+      color: var(--ink);
+    }
+
+    .shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+    }
+
+    .hero {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      line-height: 1;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      max-width: 760px;
+      line-height: 1.5;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid rgba(217, 205, 191, 0.8);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .sidebar {
+      padding: 22px;
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .chat {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 72vh;
+    }
+
+    .chat-head {
+      padding: 22px 24px 14px;
+      border-bottom: 1px solid rgba(217, 205, 191, 0.8);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .chat-head strong {
+      display: block;
+      font-size: 1.05rem;
+    }
+
+    .chat-head span {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .status-pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #ece7de;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-pill.online {
+      background: rgba(61, 122, 68, 0.13);
+      color: var(--success);
+    }
+
+    label {
+      display: grid;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    input, textarea, button {
+      font: inherit;
+    }
+
+    input {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: var(--panel-strong);
+      color: var(--ink);
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 120ms ease, opacity 120ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .secondary {
+      background: #ece7de;
+      color: var(--ink);
+    }
+
+    .messages {
+      list-style: none;
+      margin: 0;
+      padding: 22px 24px;
+      overflow-y: auto;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .message {
+      border-radius: 18px;
+      padding: 12px 14px;
+      max-width: min(100%, 720px);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(217, 205, 191, 0.72);
+    }
+
+    .message.own {
+      justify-self: end;
+      background: #fff2e8;
+      border-color: #f1c19d;
+    }
+
+    .message.system {
+      justify-self: center;
+      max-width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 4px 8px;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .body {
+      margin: 0;
+      white-space: pre-wrap;
+      line-height: 1.45;
+    }
+
+    .composer {
+      border-top: 1px solid rgba(217, 205, 191, 0.8);
+      padding: 16px 18px 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    textarea {
+      min-height: 88px;
+      max-height: 180px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background: var(--panel-strong);
+      color: var(--ink);
+    }
+
+    .composer-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+
+    .stats {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stat {
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.76);
+      border: 1px solid rgba(217, 205, 191, 0.65);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .chat {
+        min-height: 60vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="hero">
+      <div class="eyebrow">Local-first realtime chat</div>
+      <h1>Go Instant Messenger</h1>
+      <p class="subtitle">
+        A minimal WebSocket-powered IM tool written in Go. Open this page in multiple tabs or browsers,
+        choose a nickname and a room, and chat in real time with in-memory history.
+      </p>
+    </header>
+
+    <main class="layout">
+      <aside class="card sidebar">
+        <label>
+          Nickname
+          <input id="name" maxlength="24" placeholder="for example: alice" value="guest">
+        </label>
+
+        <label>
+          Room
+          <input id="room" maxlength="32" placeholder="general" value="general">
+        </label>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="primary" id="connectBtn">Connect</button>
+          <button class="secondary" id="disconnectBtn" disabled>Disconnect</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <strong id="currentRoom">general</strong>
+            <span>active room</span>
+          </div>
+          <div class="stat">
+            <strong id="messageCount">0</strong>
+            <span>messages shown</span>
+          </div>
+        </div>
+
+        <p class="hint">
+          Tip: open another browser tab, connect with a different nickname, and you can simulate a multi-user chat locally.
+        </p>
+      </aside>
+
+      <section class="card chat">
+        <div class="chat-head">
+          <div>
+            <strong id="chatTitle">Room: general</strong>
+            <span id="identityLine">Not connected</span>
+          </div>
+          <div class="status-pill" id="statusPill">Offline</div>
+        </div>
+
+        <ul class="messages" id="messages"></ul>
+
+        <form class="composer" id="composer">
+          <textarea id="messageInput" placeholder="Write a message..." disabled></textarea>
+          <div class="composer-actions">
+            <div class="hint">Press Enter to send. Use Shift+Enter for a newline.</div>
+            <button class="primary" id="sendBtn" type="submit" disabled>Send message</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const state = {
+      socket: null,
+      name: "",
+      room: "general",
+      messages: 0,
+    };
+
+    const els = {
+      name: document.getElementById("name"),
+      room: document.getElementById("room"),
+      connectBtn: document.getElementById("connectBtn"),
+      disconnectBtn: document.getElementById("disconnectBtn"),
+      composer: document.getElementById("composer"),
+      messageInput: document.getElementById("messageInput"),
+      sendBtn: document.getElementById("sendBtn"),
+      messages: document.getElementById("messages"),
+      statusPill: document.getElementById("statusPill"),
+      identityLine: document.getElementById("identityLine"),
+      currentRoom: document.getElementById("currentRoom"),
+      chatTitle: document.getElementById("chatTitle"),
+      messageCount: document.getElementById("messageCount"),
+    };
+
+    function setConnected(connected) {
+      els.connectBtn.disabled = connected;
+      els.disconnectBtn.disabled = !connected;
+      els.messageInput.disabled = !connected;
+      els.sendBtn.disabled = !connected;
+      els.name.disabled = connected;
+      els.room.disabled = connected;
+      els.statusPill.textContent = connected ? "Online" : "Offline";
+      els.statusPill.classList.toggle("online", connected);
+      els.identityLine.textContent = connected
+        ? `${state.name} connected to #${state.room}`
+        : "Not connected";
+    }
+
+    function resetMessages() {
+      els.messages.innerHTML = "";
+      state.messages = 0;
+      updateCounters();
+    }
+
+    function updateCounters() {
+      els.messageCount.textContent = String(state.messages);
+      els.currentRoom.textContent = state.room;
+      els.chatTitle.textContent = `Room: ${state.room}`;
+    }
+
+    function appendMessage(message) {
+      state.messages += 1;
+      updateCounters();
+
+      const item = document.createElement("li");
+      item.className = "message";
+
+      if (message.type === "system") {
+        item.classList.add("system");
+        item.textContent = message.content;
+        els.messages.appendChild(item);
+        els.messages.scrollTop = els.messages.scrollHeight;
+        return;
+      }
+
+      if (message.sender === state.name) {
+        item.classList.add("own");
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const when = new Date(message.sentAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      meta.textContent = `${message.sender} · ${when}`;
+
+      const body = document.createElement("p");
+      body.className = "body";
+      body.textContent = message.content;
+
+      item.appendChild(meta);
+      item.appendChild(body);
+      els.messages.appendChild(item);
+      els.messages.scrollTop = els.messages.scrollHeight;
+    }
+
+    function connect() {
+      if (state.socket) {
+        return;
+      }
+
+      state.name = (els.name.value || "guest").trim();
+      state.room = normalizeRoom(els.room.value || "general");
+      els.room.value = state.room;
+      updateCounters();
+
+      const protocol = window.location.protocol === "https:" ? "wss" : "ws";
+      const params = new URLSearchParams({ name: state.name, room: state.room });
+      const socket = new WebSocket(`${protocol}://${window.location.host}/ws?${params.toString()}`);
+      state.socket = socket;
+
+      socket.addEventListener("open", () => {
+        resetMessages();
+        setConnected(true);
+      });
+
+      socket.addEventListener("message", (event) => {
+        const payload = JSON.parse(event.data);
+        if (payload.type === "history") {
+          resetMessages();
+          for (const message of payload.messages || []) {
+            appendMessage(message);
+          }
+          return;
+        }
+        if (payload.type === "message" && payload.message) {
+          appendMessage(payload.message);
+        }
+      });
+
+      socket.addEventListener("close", () => {
+        state.socket = null;
+        setConnected(false);
+      });
+
+      socket.addEventListener("error", () => {
+        state.socket = null;
+        setConnected(false);
+        appendMessage({ type: "system", content: "Connection error. Check the server and try again." });
+      });
+    }
+
+    function disconnect() {
+      if (!state.socket) {
+        return;
+      }
+      state.socket.close();
+      state.socket = null;
+      setConnected(false);
+    }
+
+    function sendMessage() {
+      const content = els.messageInput.value.trim();
+      if (!content || !state.socket) {
+        return;
+      }
+      state.socket.send(JSON.stringify({ content }));
+      els.messageInput.value = "";
+    }
+
+    function normalizeRoom(raw) {
+      const normalized = String(raw).trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+      return normalized || "general";
+    }
+
+    els.connectBtn.addEventListener("click", connect);
+    els.disconnectBtn.addEventListener("click", disconnect);
+    els.composer.addEventListener("submit", (event) => {
+      event.preventDefault();
+      sendMessage();
+    });
+    els.messageInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+      }
+    });
+
+    updateCounters();
+    setConnected(false);
+  </script>
+</body>
+</html>

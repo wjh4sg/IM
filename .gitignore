@@ -1,0 +1,6 @@
+bin/
+.env
+go-im
+go-im.exe
+*.log
+__debug_bin*
