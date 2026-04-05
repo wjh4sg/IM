@@ -1,45 +1,45 @@
 # go-im
 
-`go-im` is a local-first instant messaging demo written in Go. It is intentionally small and single-binary, but now includes a more complete engineering baseline for local development, CI validation, Docker packaging, and repeatable smoke checks.
+`go-im` 是一个用 Go 编写的本地优先即时通讯演示项目。它保持了小体量、单二进制的特点，同时补齐了本地开发、CI 校验、Docker 打包和可重复冒烟验证所需的工程化基线。
 
-## Project Positioning
+## 项目定位
 
-- Demo IM only: single process, in-memory history, browser UI, WebSocket chat.
-- Engineering goal: easy to run, easy to verify, easy to package, easy to hand to another developer.
-- Non-goals for this iteration: persistence, authentication, reconnect logic, distributed deployment.
+- 这是一个 Demo 级 IM：单进程、内存历史、浏览器界面、WebSocket 聊天。
+- 这轮工程化目标是：容易运行、容易验证、容易打包、容易交给下一位开发者继续维护。
+- 本轮非目标：持久化、认证、断线重连、分布式部署。
 
-## Repository Use
+## 仓库说明
 
-- Primary remote target: `https://github.com/wjh4sg/IM`
-- Default branch: `main`
-- License: MIT
-- This repository is intended to be a public demo-quality Go project with a stable engineering baseline, not a production messaging service.
+- 远程仓库：`https://github.com/wjh4sg/IM`
+- 默认分支：`main`
+- 开源协议：MIT
+- 这个仓库面向公开展示和协作交接，目标是稳定的 Go 演示工程，不是生产级消息服务。
 
-## Quick Start
+## 快速启动
 
-POSIX or CI style:
+POSIX 或 CI 风格入口：
 
 ```bash
 make run
 ```
 
-Windows PowerShell 7:
+Windows PowerShell 7 入口：
 
 ```powershell
 ./scripts/run.ps1
 ```
 
-Then open:
+启动后打开：
 
 ```text
 http://127.0.0.1:8080
 ```
 
-Open multiple tabs or browsers, choose different nicknames, join the same room, and chat in real time.
+再开几个浏览器标签页或不同浏览器，用不同昵称加入同一个房间，就能看到实时聊天效果。
 
-## Local Development Commands
+## 本地开发命令
 
-Standard POSIX and CI entrypoints:
+POSIX 与 CI 的标准入口：
 
 ```bash
 make fmt
@@ -52,20 +52,20 @@ make smoke
 make docker-build
 ```
 
-Notes:
+说明：
 
-- `make` is the standard POSIX and CI entrypoint.
-- On Windows, prefer the PowerShell scripts below instead of assuming local `make.exe` fully matches the Ubuntu runner behavior.
+- `make` 是 POSIX 环境和 CI 的标准入口。
+- 在 Windows 上优先使用下面的 PowerShell 脚本，不要默认认为本机 `make.exe` 与 Ubuntu runner 的行为完全一致。
 
-Artifacts:
+产物与接口：
 
-- POSIX build output: `bin/go-im`
-- Info endpoint: `GET /infoz`
-- Health endpoint: `GET /healthz`
+- POSIX 构建产物：`bin/go-im`
+- 信息端点：`GET /infoz`
+- 健康端点：`GET /healthz`
 
-## Windows PowerShell Workflow
+## Windows PowerShell 工作流
 
-Standard Windows entrypoints:
+Windows 标准入口：
 
 ```powershell
 ./scripts/test.ps1
@@ -74,43 +74,43 @@ Standard Windows entrypoints:
 ./scripts/smoke.ps1
 ```
 
-Windows build output:
+Windows 构建产物：
 
 ```text
 bin\go-im.exe
 ```
 
-## Docker Usage
+## Docker 使用方式
 
-Build the image:
+构建镜像：
 
 ```bash
 docker build -t go-im:dev .
 ```
 
-Run the container with an explicit listen address so the service is reachable outside the container:
+运行容器时显式指定监听地址，保证容器外可以访问：
 
 ```bash
 docker run --rm -p 8080:8080 -e IM_ADDR=0.0.0.0:8080 go-im:dev
 ```
 
-Then open:
+然后访问：
 
 ```text
 http://127.0.0.1:8080
 ```
 
-## Configuration
+## 配置说明
 
-The app is configured through environment variables. A sample file is provided in `.env.example`.
+应用通过环境变量配置，示例文件见 `.env.example`。
 
-| Variable | Default | Description |
+| 变量 | 默认值 | 说明 |
 |---|---|---|
-| `IM_ADDR` | `127.0.0.1:8080` | HTTP listen address |
-| `IM_HISTORY_LIMIT` | `50` | In-memory history size per room |
-| `IM_SHUTDOWN_TIMEOUT` | `5s` | Graceful shutdown timeout |
+| `IM_ADDR` | `127.0.0.1:8080` | HTTP 监听地址 |
+| `IM_HISTORY_LIMIT` | `50` | 每个房间保留的内存历史条数 |
+| `IM_SHUTDOWN_TIMEOUT` | `5s` | 优雅停机超时时间 |
 
-Example:
+示例：
 
 ```powershell
 $env:IM_ADDR = '127.0.0.1:18080'
@@ -118,12 +118,12 @@ $env:IM_HISTORY_LIMIT = '100'
 ./scripts/run.ps1
 ```
 
-Runtime endpoints:
+运行时端点：
 
-- `GET /healthz` returns `200 ok`
-- `GET /infoz` returns build metadata as JSON
+- `GET /healthz` 返回 `200 ok`
+- `GET /infoz` 返回 JSON 格式的构建元数据
 
-Build metadata fields:
+构建元数据字段：
 
 ```json
 {
@@ -134,9 +134,9 @@ Build metadata fields:
 }
 ```
 
-## Verification And CI
+## 验证与 CI
 
-Local verification is aligned with GitHub Actions:
+本地验证命令与 GitHub Actions 对齐：
 
 ```bash
 go test ./...
@@ -147,31 +147,31 @@ make smoke
 docker build -t go-im:dev .
 ```
 
-GitHub CI is defined in `.github/workflows/ci.yml` and runs:
+GitHub CI 位于 `.github/workflows/ci.yml`，会执行：
 
-- formatting check with `gofmt`
-- unit and integration tests
-- race tests
+- 使用 `gofmt` 做格式检查
+- 单元与集成测试
+- 竞态测试
 - `go vet`
-- build with injected version metadata
-- smoke validation
-- Docker image build
+- 注入版本元数据后的构建
+- 冒烟验证
+- Docker 镜像构建
 
-GitHub Actions trigger modes:
+GitHub Actions 触发方式：
 
-- automatic on `push`
-- automatic on `pull_request`
-- manual via `workflow_dispatch` from the Actions tab
+- `push` 自动触发
+- `pull_request` 自动触发
+- 在 Actions 页面通过 `workflow_dispatch` 手动触发
 
-Local CI simulation:
+本地模拟 CI：
 
-- Windows path: `./scripts/test.ps1`, `./scripts/build.ps1`, `./scripts/smoke.ps1`
-- Ubuntu-like path: `act push -j ubuntu -P ubuntu-latest=catthehacker/ubuntu:act-latest --container-architecture linux/amd64`
-- POSIX shell path: `bash ./scripts/smoke.sh`
+- Windows 路径：`./scripts/test.ps1`、`./scripts/build.ps1`、`./scripts/smoke.ps1`
+- 近似 Ubuntu runner 路径：`act push -j ubuntu -P ubuntu-latest=catthehacker/ubuntu:act-latest --container-architecture linux/amd64`
+- POSIX shell 路径：`bash ./scripts/smoke.sh`
 
-## Known Boundaries
+## 当前边界
 
-- Messages are stored in memory only and disappear when the server stops.
-- The default local address is loopback-only to avoid accidental LAN exposure.
-- The Windows smoke script verifies startup and endpoint responses, then stops the process; graceful signal handling is validated in Go tests and by the POSIX smoke path.
-- This repository is engineered as a solid demo and collaboration baseline, not as a production IM service.
+- 消息只保存在内存中，服务停止后历史会消失。
+- 默认监听地址仅绑定本机回环，避免误暴露到局域网。
+- Windows 冒烟脚本会校验启动和接口响应后结束进程；优雅信号处理由 Go 测试和 POSIX 冒烟路径负责验证。
+- 这个仓库目前是一个工程化较完整的演示与协作基线，不是生产级 IM 服务。

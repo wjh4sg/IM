@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Go Instant Messenger</title>
+  <title>Go 即时通讯</title>
   <style>
     :root {
       color-scheme: light;
@@ -294,63 +294,63 @@
 <body>
   <div class="shell">
     <header class="hero">
-      <div class="eyebrow">Local-first realtime chat</div>
-      <h1>Go Instant Messenger</h1>
+      <div class="eyebrow">本地优先的实时聊天</div>
+      <h1>Go 即时通讯</h1>
       <p class="subtitle">
-        A minimal WebSocket-powered IM tool written in Go. Open this page in multiple tabs or browsers,
-        choose a nickname and a room, and chat in real time with in-memory history.
+        这是一个用 Go 编写、基于 WebSocket 的轻量即时通讯工具。你可以在多个标签页或浏览器里打开它，
+        选择昵称和房间后，直接体验带内存历史的实时聊天。
       </p>
     </header>
 
     <main class="layout">
       <aside class="card sidebar">
         <label>
-          Nickname
-          <input id="name" maxlength="24" placeholder="for example: alice" value="guest">
+          昵称
+          <input id="name" maxlength="24" placeholder="例如：小明" value="访客">
         </label>
 
         <label>
-          Room
-          <input id="room" maxlength="32" placeholder="general" value="general">
+          房间
+          <input id="room" maxlength="32" placeholder="大厅" value="大厅">
         </label>
 
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="primary" id="connectBtn">Connect</button>
-          <button class="secondary" id="disconnectBtn" disabled>Disconnect</button>
+          <button class="primary" id="connectBtn">连接</button>
+          <button class="secondary" id="disconnectBtn" disabled>断开</button>
         </div>
 
         <div class="stats">
           <div class="stat">
-            <strong id="currentRoom">general</strong>
-            <span>active room</span>
+            <strong id="currentRoom">大厅</strong>
+            <span>当前房间</span>
           </div>
           <div class="stat">
             <strong id="messageCount">0</strong>
-            <span>messages shown</span>
+            <span>已显示消息</span>
           </div>
         </div>
 
         <p class="hint">
-          Tip: open another browser tab, connect with a different nickname, and you can simulate a multi-user chat locally.
+          提示：再开一个浏览器标签页，用另一个昵称连接同一房间，就能在本地模拟多人聊天。
         </p>
       </aside>
 
       <section class="card chat">
         <div class="chat-head">
           <div>
-            <strong id="chatTitle">Room: general</strong>
-            <span id="identityLine">Not connected</span>
+            <strong id="chatTitle">房间：大厅</strong>
+            <span id="identityLine">未连接</span>
           </div>
-          <div class="status-pill" id="statusPill">Offline</div>
+          <div class="status-pill" id="statusPill">离线</div>
         </div>
 
         <ul class="messages" id="messages"></ul>
 
         <form class="composer" id="composer">
-          <textarea id="messageInput" placeholder="Write a message..." disabled></textarea>
+          <textarea id="messageInput" placeholder="输入消息..." disabled></textarea>
           <div class="composer-actions">
-            <div class="hint">Press Enter to send. Use Shift+Enter for a newline.</div>
-            <button class="primary" id="sendBtn" type="submit" disabled>Send message</button>
+            <div class="hint">按 Enter 发送，按 Shift+Enter 换行。</div>
+            <button class="primary" id="sendBtn" type="submit" disabled>发送消息</button>
           </div>
         </form>
       </section>
@@ -361,7 +361,7 @@
     const state = {
       socket: null,
       name: "",
-      room: "general",
+      room: "大厅",
       messages: 0,
     };
 
@@ -388,11 +388,11 @@
       els.sendBtn.disabled = !connected;
       els.name.disabled = connected;
       els.room.disabled = connected;
-      els.statusPill.textContent = connected ? "Online" : "Offline";
+      els.statusPill.textContent = connected ? "在线" : "离线";
       els.statusPill.classList.toggle("online", connected);
       els.identityLine.textContent = connected
-        ? `${state.name} connected to #${state.room}`
-        : "Not connected";
+        ? `${state.name} 已连接到 #${state.room}`
+        : "未连接";
     }
 
     function resetMessages() {
@@ -404,7 +404,7 @@
     function updateCounters() {
       els.messageCount.textContent = String(state.messages);
       els.currentRoom.textContent = state.room;
-      els.chatTitle.textContent = `Room: ${state.room}`;
+      els.chatTitle.textContent = `房间：${state.room}`;
     }
 
     function appendMessage(message) {
@@ -446,8 +446,8 @@
         return;
       }
 
-      state.name = (els.name.value || "guest").trim();
-      state.room = normalizeRoom(els.room.value || "general");
+      state.name = (els.name.value || "访客").trim();
+      state.room = normalizeRoom(els.room.value || "大厅");
       els.room.value = state.room;
       updateCounters();
 
@@ -483,7 +483,7 @@
       socket.addEventListener("error", () => {
         state.socket = null;
         setConnected(false);
-        appendMessage({ type: "system", content: "Connection error. Check the server and try again." });
+        appendMessage({ type: "system", content: "连接失败，请检查服务是否已启动后再试。" });
       });
     }
 
@@ -506,8 +506,12 @@
     }
 
     function normalizeRoom(raw) {
-      const normalized = String(raw).trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
-      return normalized || "general";
+      const normalized = String(raw)
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "-")
+        .replace(/[^\p{L}\p{N}_-]/gu, "");
+      return normalized || "大厅";
     }
 
     els.connectBtn.addEventListener("click", connect);

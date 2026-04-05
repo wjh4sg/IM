@@ -31,21 +31,21 @@ try {
   }
 
   if (-not $ready) {
-    throw "health check did not become ready at $baseUrl/healthz"
+    throw "健康检查在 $baseUrl/healthz 未按预期就绪"
   }
 
   $info = Invoke-RestMethod -Uri "$baseUrl/infoz" -TimeoutSec 2
   if ($info.name -ne "go-im") {
-    throw "unexpected infoz name: $($info.name)"
+    throw "infoz 返回了意外的 name：$($info.name)"
   }
   if (-not $info.version) {
-    throw "infoz did not include version"
+    throw "infoz 未包含 version 字段"
   }
   if (-not $info.commit) {
-    throw "infoz did not include commit"
+    throw "infoz 未包含 commit 字段"
   }
   if (-not $info.builtAt) {
-    throw "infoz did not include builtAt"
+    throw "infoz 未包含 builtAt 字段"
   }
 } finally {
   if ($process -and -not $process.HasExited) {

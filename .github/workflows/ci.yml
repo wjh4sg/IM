@@ -1,4 +1,4 @@
-name: ci
+name: 持续集成
 
 on:
   push:
@@ -7,42 +7,43 @@ on:
 
 jobs:
   ubuntu:
+    name: Ubuntu 校验
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: 检出代码
         uses: actions/checkout@v4
 
-      - name: Setup Go
+      - name: 安装 Go
         uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
 
-      - name: Check formatting
+      - name: 检查格式
         run: |
           unformatted="$(gofmt -l .)"
           if [ -n "$unformatted" ]; then
-            echo "The following files need gofmt:"
+            echo "以下文件需要执行 gofmt:"
             echo "$unformatted"
             exit 1
           fi
 
-      - name: Test
+      - name: 运行测试
         run: go test ./...
 
-      - name: Race test
+      - name: 运行竞态测试
         run: go test -race ./...
 
-      - name: Vet
+      - name: 运行 go vet
         run: go vet ./...
 
-      - name: Build
+      - name: 构建
         run: |
           BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" make build VERSION="${GITHUB_REF_NAME:-dev}" COMMIT="${GITHUB_SHA:-unknown}"
 
-      - name: Smoke
+      - name: 冒烟验证
         run: bash ./scripts/smoke.sh
 
-      - name: Docker build
+      - name: 构建 Docker 镜像
         run: |
           docker build \
             --build-arg VERSION="${GITHUB_REF_NAME:-dev}" \
@@ -51,29 +52,30 @@ jobs:
             -t go-im:ci .
 
   windows:
+    name: Windows 校验
     runs-on: windows-latest
     steps:
-      - name: Checkout
+      - name: 检出代码
         uses: actions/checkout@v4
 
-      - name: Setup Go
+      - name: 安装 Go
         uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
 
-      - name: Test
+      - name: 运行测试
         shell: pwsh
         run: go test ./...
 
-      - name: Race test
+      - name: 运行竞态测试
         shell: pwsh
         run: go test -race ./...
 
-      - name: Vet
+      - name: 运行 go vet
         shell: pwsh
         run: go vet ./...
 
-      - name: Build
+      - name: 构建
         shell: pwsh
         run: |
           $env:VERSION = "${{ github.ref_name }}"
@@ -81,6 +83,6 @@ jobs:
           $env:BUILD_DATE = (Get-Date -AsUTC -Format "yyyy-MM-ddTHH:mm:ssZ")
           ./scripts/build.ps1
 
-      - name: Smoke
+      - name: 冒烟验证
         shell: pwsh
         run: ./scripts/smoke.ps1

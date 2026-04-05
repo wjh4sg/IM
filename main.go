@@ -15,7 +15,7 @@ import (
 func main() {
 	cfg, err := config.Load()
 	if err != nil {
-		log.Fatalf("load config: %v", err)
+		log.Fatalf("加载配置失败：%v", err)
 	}
 
 	shutdownCtx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
@@ -47,15 +47,15 @@ func serve(ctx context.Context, listener net.Listener, cfg config.Config) error 
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), cfg.ShutdownTimeout)
 		defer cancel()
 
-		log.Printf("shutdown signal received, stopping server")
+		log.Printf("收到关闭信号，正在停止服务")
 		if err := httpServer.Shutdown(shutdownCtx); err != nil {
-			log.Printf("graceful shutdown failed: %v", err)
+			log.Printf("优雅停机失败：%v", err)
 		}
 	}()
 
 	info := buildinfo.Current()
-	log.Printf("starting %s version=%s commit=%s builtAt=%s", info.Name, info.Version, info.Commit, info.BuiltAt)
-	log.Printf("%s listening on http://%s", info.Name, listener.Addr().String())
+	log.Printf("启动 %s，version=%s commit=%s builtAt=%s", info.Name, info.Version, info.Commit, info.BuiltAt)
+	log.Printf("%s 正在监听 http://%s", info.Name, listener.Addr().String())
 
 	err := httpServer.Serve(listener)
 	if err != nil && err != http.ErrServerClosed {

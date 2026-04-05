@@ -13,7 +13,7 @@ import (
 func TestServeShutsDownWhenContextIsCanceled(t *testing.T) {
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
-		t.Fatalf("listen test socket: %v", err)
+		t.Fatalf("监听测试端口失败：%v", err)
 	}
 	defer listener.Close()
 
@@ -44,9 +44,9 @@ func TestServeShutsDownWhenContextIsCanceled(t *testing.T) {
 	select {
 	case err := <-errCh:
 		if err != nil {
-			t.Fatalf("expected serve to exit cleanly, got %v", err)
+			t.Fatalf("期望 serve 正常退出，实际得到 %v", err)
 		}
 	case <-time.After(2 * time.Second):
-		t.Fatalf("timed out waiting for graceful shutdown")
+		t.Fatalf("等待优雅停机超时")
 	}
 }

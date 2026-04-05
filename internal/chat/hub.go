@@ -95,7 +95,7 @@ func (h *Hub) addClient(client *Client) {
 		Messages: history,
 	})
 
-	h.publish(NewSystemMessage(h.room, fmt.Sprintf("%s joined %s", client.name, h.room)))
+	h.publish(NewSystemMessage(h.room, fmt.Sprintf("%s 加入了 %s", client.name, h.room)))
 }
 
 func (h *Hub) removeClient(client *Client) bool {
@@ -110,7 +110,7 @@ func (h *Hub) removeClient(client *Client) bool {
 	h.mu.Unlock()
 
 	if ok {
-		h.publish(NewSystemMessage(h.room, fmt.Sprintf("%s left %s", client.name, h.room)))
+		h.publish(NewSystemMessage(h.room, fmt.Sprintf("%s 离开了 %s", client.name, h.room)))
 	}
 	return shouldStop
 }

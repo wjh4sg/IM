@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"unicode"
 
 	"go-im/internal/buildinfo"
 	"go-im/internal/chat"
@@ -64,17 +65,17 @@ func (s *Server) handleHealth(w http.ResponseWriter, _ *http.Request) {
 func (s *Server) handleInfo(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	if err := json.NewEncoder(w).Encode(buildinfo.Current()); err != nil {
-		http.Error(w, "encode build info", http.StatusInternalServerError)
+		http.Error(w, "编码构建信息失败", http.StatusInternalServerError)
 	}
 }
 
 func (s *Server) handleWebSocket(w http.ResponseWriter, r *http.Request) {
-	name := sanitizeName(r.URL.Query().Get("name"), "Guest")
+	name := sanitizeName(r.URL.Query().Get("name"), "访客")
 	room := sanitizeRoom(r.URL.Query().Get("room"))
 
 	conn, err := s.upgrader.Upgrade(w, r, nil)
 	if err != nil {
-		log.Printf("websocket upgrade failed: %v", err)
+		log.Printf("WebSocket 升级失败：%v", err)
 		return
 	}
 
@@ -123,15 +124,15 @@ func sanitizeName(value string, fallback string) string {
 func sanitizeRoom(value string) string {
 	value = strings.ToLower(strings.TrimSpace(value))
 	if value == "" {
-		return "general"
+		return "大厅"
 	}
 
 	var b strings.Builder
 	for _, r := range value {
 		switch {
-		case r >= 'a' && r <= 'z':
-			b.WriteRune(r)
-		case r >= '0' && r <= '9':
+		case unicode.IsLetter(r):
+			b.WriteRune(unicode.ToLower(r))
+		case unicode.IsNumber(r):
 			b.WriteRune(r)
 		case r == '-' || r == '_':
 			b.WriteRune(r)
@@ -140,7 +141,7 @@ func sanitizeRoom(value string) string {
 
 	room := b.String()
 	if room == "" {
-		return "general"
+		return "大厅"
 	}
 	return room
 }

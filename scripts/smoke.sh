@@ -35,7 +35,7 @@ for _ in $(seq 1 40); do
 done
 
 if [[ "$ready" != "true" ]]; then
-  echo "health check did not become ready at $BASE_URL/healthz" >&2
+  echo "健康检查在 $BASE_URL/healthz 未按预期就绪" >&2
   exit 1
 fi
 
@@ -43,7 +43,7 @@ info_json="$(curl -fsS "$BASE_URL/infoz")"
 case "$info_json" in
   *'"name":"go-im"'*) ;;
   *)
-    echo "unexpected infoz payload: $info_json" >&2
+    echo "infoz 返回了意外的载荷: $info_json" >&2
     exit 1
     ;;
 esac
@@ -51,7 +51,7 @@ esac
 case "$info_json" in
   *'"version":"'*) ;;
   *)
-    echo "infoz did not include version: $info_json" >&2
+    echo "infoz 未包含 version 字段: $info_json" >&2
     exit 1
     ;;
 esac
@@ -59,7 +59,7 @@ esac
 case "$info_json" in
   *'"commit":"'*) ;;
   *)
-    echo "infoz did not include commit: $info_json" >&2
+    echo "infoz 未包含 commit 字段: $info_json" >&2
     exit 1
     ;;
 esac
@@ -67,7 +67,7 @@ esac
 case "$info_json" in
   *'"builtAt":"'*) ;;
   *)
-    echo "infoz did not include builtAt: $info_json" >&2
+    echo "infoz 未包含 builtAt 字段: $info_json" >&2
     exit 1
     ;;
 esac
